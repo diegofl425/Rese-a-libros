@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8 offset-md-2">
+        <form action="{{ url_for('books') }}" method="GET" class="mb-3">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <input type="text" name="q" class="form-control" placeholder="Search books..." value="{{ request.args.get('q', '') }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        <option value="fiction" {% if request.args.get('category') == 'fiction' %}selected{% endif %}>Fiction</option>
+                        <option value="nonfiction" {% if request.args.get('category') == 'nonfiction' %}selected{% endif %}>Non-Fiction</option>
+                        <option value="science" {% if request.args.get('category') == 'science' %}selected{% endif %}>Science</option>
+                        <option value="technology" {% if request.args.get('category') == 'technology' %}selected{% endif %}>Technology</option>
+                        <option value="business" {% if request.args.get('category') == 'business' %}selected{% endif %}>Business</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="sort" class="form-select">
+                        <option value="relevance" {% if request.args.get('sort') == 'relevance' %}selected{% endif %}>Relevance</option>
+                        <option value="newest" {% if request.args.get('sort') == 'newest' %}selected{% endif %}>Newest</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for book in books %}
+    <div class="col">
+        <div class="card h-100">
+            {% if book.volumeInfo.imageLinks %}
+            <img src="{{ book.volumeInfo.imageLinks.thumbnail }}" class="card-img-top" alt="{{ book.volumeInfo.title }}">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ book.volumeInfo.title }}</h5>
+                {% if book.volumeInfo.authors %}
+                <p class="card-text"><small class="text-muted">By {{ book.volumeInfo.authors|join(', ') }}</small></p>
+                {% endif %}
+                <p class="card-text">{{ book.volumeInfo.description[:200] + '...' if book.volumeInfo.description else 'No description available' }}</p>
+                <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

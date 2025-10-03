@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        {% if book.volumeInfo.imageLinks %}
+        <img src="{{ book.volumeInfo.imageLinks.thumbnail }}" class="img-fluid" alt="{{ book.volumeInfo.title }}">
+        {% endif %}
+    </div>
+    <div class="col-md-8">
+        <h1>{{ book.volumeInfo.title }}</h1>
+        {% if book.volumeInfo.authors %}
+        <p class="lead">By {{ book.volumeInfo.authors|join(', ') }}</p>
+        {% endif %}
+        <p>{{ book.volumeInfo.description }}</p>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3>Add a Review</h3>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('add_review', book_id=book.id) }}" method="POST">
+                    <div class="mb-3">
+                        <label for="rating" class="form-label">Rating</label>
+                        <select class="form-select" id="rating" name="rating" required>
+                            <option value="5">★★★★★</option>
+                            <option value="4">★★★★☆</option>
+                            <option value="3">★★★☆☆</option>
+                            <option value="2">★★☆☆☆</option>
+                            <option value="1">★☆☆☆☆</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Comment</label>
+                        <textarea class="form-control" id="comment" name="comment" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3>Reviews</h3>
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="card-title">{{ review.user.username }}</h5>
+                            <div class="text-warning">
+                                {% for i in range(review.rating) %}★{% endfor %}
+                                {% for i in range(5 - review.rating) %}☆{% endfor %}
+                            </div>
+                        </div>
+                        <p class="card-text">{{ review.comment }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No reviews yet. Be the first to review this book!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
